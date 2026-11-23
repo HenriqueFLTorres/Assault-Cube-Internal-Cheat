@@ -14,6 +14,26 @@ inline Player *LocalPlayer() { return Read<Player *>(Offsets::localPlayer); }
 inline Player **PlayerList() { return Read<Player **>(Offsets::playerList); }
 inline int PlayerCount() { return Read<int>(Offsets::playerCount); }
 inline ViewMatrix GetViewMatrix() { return Read<ViewMatrix>(Offsets::viewMatrix); }
+inline int GameMode() { return Read<int>(Offsets::gameMode); }
+
+inline bool IsTeamMode() {
+  switch (GameMode()) {
+  case 0:  // team deathmatch
+  case 4:  // team survivor
+  case 5:  // capture the flag
+  case 7:  // bot team deathmatch
+  case 11: // team one shot, one kill
+  case 13: // hunt the flag
+  case 14: // team keep the flag
+  case 16: // team pistol frenzy
+  case 17: // team last swiss standing
+  case 20: // bot team survivor
+  case 21: // bot team one shot, one kill
+    return true;
+  default:
+    return false;
+  }
+}
 
 inline HWND FindMainWindow() {
   HWND result = nullptr;

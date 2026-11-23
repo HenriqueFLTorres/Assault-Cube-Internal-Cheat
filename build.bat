@@ -61,8 +61,10 @@ cl %COMMON% /W0 /I"%IMGUI%" "%IMGUI%\*.cpp" ^
    "%IMGUI%\backends\imgui_impl_win32.cpp" "%IMGUI%\backends\imgui_impl_dx9.cpp"
 if errorlevel 1 goto :failed
 
-rem --- Our code ---
-cl %COMMON% /W4 /I"%ROOT%src" /I"%IMGUI%" /I"%IMGUI%\backends" "%ROOT%src\*.cpp"
+rem --- Our code (src and all subfolders) ---
+set "SRCS="
+for /r "%ROOT%src" %%f in (*.cpp) do call :add_src "%%f"
+cl %COMMON% /W4 /I"%ROOT%src" /I"%IMGUI%" /I"%IMGUI%\backends" %SRCS%
 if errorlevel 1 goto :failed
 
 link /nologo /DLL /OUT:"%OUT%\ac_internal.dll" %LFLAGS% "%OBJ%\*.obj" ^
@@ -80,13 +82,19 @@ set "R=%R:\=/%"
 set "DB=%ROOT%build\compile_commands.json"
 set "SEP= "
 > "%DB%" echo [
-for %%f in ("%ROOT%src\*.cpp") do call :compile_db_entry "%%~nxf"
+for /r "%ROOT%src" %%f in (*.cpp) do call :compile_db_entry "%%f"
 >> "%DB%" echo ]
 exit /b 0
 
 :compile_db_entry
->> "%DB%" echo %SEP%{"directory": "%R%", "file": "%R%/src/%~1", "arguments": ["clang++", "--target=i686-pc-windows-msvc", "-std=c++20", "-DNOMINMAX","-D_CRT_USE_BUILTIN_OFFSETOF", "-I%R%/src", "-I%R%/vendor/imgui", "-I%R%/vendor/imgui/backends", "-c", "%R%/src/%~1"]}
+set "F=%~1"
+set "F=%F:\=/%"
+>> "%DB%" echo %SEP%{"directory": "%R%", "file": "%F%", "arguments": ["clang++", "--target=i686-pc-windows-msvc", "-std=c++20", "-DNOMINMAX", "-D_CRT_USE_BUILTIN_OFFSETOF", "-I%R%/src", "-I%R%/vendor/imgui", "-I%R%/vendor/imgui/backends", "-c", "%F%"]}
 set "SEP=,"
+exit /b 0
+
+:add_src
+set SRCS=%SRCS% "%~1"
 exit /b 0
 
 :failed

@@ -29,9 +29,12 @@ add_library(ac_internal SHARED
   src/overlay.cpp src/overlay.h
   src/gui.cpp src/gui.h
   src/menu.cpp src/menu.h
-  src/esp.cpp src/esp.h
+  src/features/esp/esp.cpp src/features/esp/esp.h
+  src/features/aimbot/aimbot.cpp src/features/aimbot/aimbot.h
   src/game.h
+  src/math_utils.h
   src/structs.cpp src/structs.h)
+target_include_directories(ac_internal PRIVATE src)
 target_link_libraries(ac_internal PRIVATE imgui dwmapi user32)
 
 if(MSVC)

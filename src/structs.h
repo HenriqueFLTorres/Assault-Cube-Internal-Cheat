@@ -7,6 +7,7 @@ struct Offsets {
   static constexpr uintptr_t playerCount = 0x58AC0C;
   static constexpr uintptr_t playerList = 0x58AC04;
   static constexpr uintptr_t viewMatrix = 0x57DFD0;
+  static constexpr uintptr_t gameMode = 0x58ABF8;
 };
 
 struct Vector2 {
@@ -85,13 +86,15 @@ struct Player {
   Stats stats;
   char pad_00F4[273];
   char name[16];
-  char pad_0215[335];
+  char pad_0215[247];
+  int team;
+  char pad_0310[84];
   struct Weapon *Weapon;
 };
 
 // Unmapped Player offsets:
 //   State/Alive = 0x76 (byte)  isAttacking = 0x204 (byte)
-//   Frags = 0x1DC  Flags = 0x1E0  Deaths = 0x1E4  Role = 0x200  Team = 0x30C
+//   Frags = 0x1DC  Flags = 0x1E0  Deaths = 0x1E4  Role = 0x200
 
 static_assert(sizeof(void *) == 4, "Build as x86 (Win32), not x64");
 
@@ -108,6 +111,7 @@ static_assert(offsetof(Player, stats) + offsetof(Stats, health) == 0xEC,
 static_assert(offsetof(Player, stats) + offsetof(Stats, armor) == 0xF0,
               "armor");
 static_assert(offsetof(Player, name) == 0x205, "Player::name");
+static_assert(offsetof(Player, team) == 0x30C, "Player::team");
 static_assert(offsetof(Player, Weapon) == 0x364, "Player::Weapon");
 
 static_assert(offsetof(Weapon, Owner) == 0x8, "Weapon::Owner");

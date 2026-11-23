@@ -1,6 +1,7 @@
 #include <Windows.h>
 #include <cstdio>
 
+#include "features/aimbot/aimbot.h"
 #include "game.h"
 #include "gui.h"
 #include "overlay.h"
@@ -52,6 +53,8 @@ static void Run() {
 
     if (KeyPressed(VK_INSERT))
       gui.Toggle();
+
+    run_aimbot();
 
     if (overlay.BeginScene()) {
       gui.Render();
