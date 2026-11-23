@@ -1,7 +1,7 @@
 #include "aimbot.h"
 
 #include <cmath>
-#include <limits>
+#include <optional>
 
 #include "game.h"
 #include "math_utils.h"
@@ -9,6 +9,7 @@
 namespace {
 
 constexpr int AIM_KEY = VK_RBUTTON;
+constexpr float MAX_FOV = 30.0f;
 
 struct Angles {
   float yaw;
@@ -21,38 +22,38 @@ Angles direction_to_angles(const Vector3 &delta) {
           degrees(std::atan2(delta.z, horizontal_dist))};
 }
 
-const Player *find_closest_target() {
+std::optional<Angles> find_best_target() {
   const Player &local = game.local_player;
-  const Player *closest = nullptr;
-  float closest_distance = std::numeric_limits<float>::max();
+  if (local.stats.health <= 0)
+    return std::nullopt;
+
+  std::optional<Angles> best;
+  float best_fov = MAX_FOV;
 
   for (const Player &player : game.players) {
     if (player.stats.health <= 0 || !game.IsEnemy(player))
       continue;
 
-    Vector3 relative_pos = player.origin - local.origin;
-    float distance = std::hypot(relative_pos.x, relative_pos.y);
+    Angles angles = direction_to_angles(player.headOrigin - local.headOrigin);
+    float yaw_diff = wrap_degrees(angles.yaw - local.view.x);
+    float pitch_diff = angles.pitch - local.view.y;
+    float fov = std::hypot(yaw_diff, pitch_diff);
 
-    if (distance < closest_distance) {
-      closest_distance = distance;
-      closest = &player;
+    if (fov < best_fov) {
+      best_fov = fov;
+      best = angles;
     }
   }
 
-  return closest;
+  return best;
 }
 
-}
+} // namespace
 
 void run_aimbot() {
   if (!game.in_game || !(GetAsyncKeyState(AIM_KEY) & 0x8000))
     return;
 
-  const Player *target = find_closest_target();
-  if (!target)
-    return;
-
-  Angles angles =
-      direction_to_angles(target->headOrigin - game.local_player.headOrigin);
-  game.SetViewAngles(angles.yaw, angles.pitch);
+  if (auto angles = find_best_target())
+    game.SetViewAngles(angles->yaw, angles->pitch);
 }
