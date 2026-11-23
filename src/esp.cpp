@@ -99,7 +99,7 @@ void draw_player(ImDrawList *draw, const Player &player) {
                 std::to_string(player.stats.health).c_str());
 }
 
-}
+} // namespace
 
 void draw_esp() {
   Player **players = Game::PlayerList();

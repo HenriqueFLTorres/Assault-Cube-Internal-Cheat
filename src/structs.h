@@ -4,7 +4,7 @@
 
 struct Offsets {
   static constexpr uintptr_t localPlayer = 0x58AC00;
-  static constexpr uintptr_t playerCount = 0x58ABF8;
+  static constexpr uintptr_t playerCount = 0x58AC0C;
   static constexpr uintptr_t playerList = 0x58AC04;
   static constexpr uintptr_t viewMatrix = 0x57DFD0;
 };

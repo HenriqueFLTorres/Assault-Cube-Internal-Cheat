@@ -47,7 +47,6 @@ static void Run() {
     overlay.FollowTarget();
     if (!overlay.IsVisible()) {
       Sleep(50);
-      std::printf("[+] Not visible\n");
       continue;
     }
 
@@ -56,7 +55,6 @@ static void Run() {
 
     if (overlay.BeginScene()) {
       gui.Render();
-      std::printf("[+] Rendered\n");
       overlay.EndScene();
     }
   }

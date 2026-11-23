@@ -3,13 +3,14 @@
 #include <dwmapi.h>
 #include <imgui.h>
 #include <imgui_impl_dx9.h>
+#include <winuser.h>
 
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd,
                                                              UINT msg,
                                                              WPARAM wParam,
                                                              LPARAM lParam);
 
-static constexpr wchar_t kClassName[] = L"ac_internal_overlay";
+static constexpr char kClassName[] = "ac_internal_overlay";
 
 template <typename T> static void SafeRelease(T *&ptr) {
   if (ptr) {
@@ -20,17 +21,18 @@ template <typename T> static void SafeRelease(T *&ptr) {
 
 bool Overlay::Create(HWND targetWindow) {
   target = targetWindow;
-  instance = GetModuleHandleW(nullptr);
+  instance = GetModuleHandle(nullptr);
 
-  WNDCLASSEXW wc = {sizeof(wc)};
+  WNDCLASSEX wc = {sizeof(wc)};
   wc.lpfnWndProc = WndProc;
   wc.hInstance = instance;
   wc.hCursor = LoadCursor(nullptr, IDC_ARROW);
   wc.lpszClassName = kClassName;
-  RegisterClassExW(&wc);
+  RegisterClassEx(&wc);
 
-  hwnd = CreateWindowExW(WS_EX_LAYERED, kClassName, L"", WS_POPUP, 0, 0, 1, 1,
-                         nullptr, nullptr, instance, nullptr);
+  hwnd =
+      CreateWindowEx(WS_EX_LAYERED | WS_EX_TRANSPARENT, kClassName, "",
+                     WS_POPUP, 0, 0, 1, 1, nullptr, nullptr, instance, nullptr);
   if (!hwnd)
     return false;
 
@@ -55,7 +57,7 @@ void Overlay::Destroy() {
     DestroyWindow(hwnd);
     hwnd = nullptr;
   }
-  UnregisterClassW(kClassName, instance);
+  UnregisterClass(kClassName, instance);
 }
 
 bool Overlay::CreateDevice() {
@@ -90,9 +92,7 @@ bool Overlay::PumpMessages() {
 }
 
 void Overlay::FollowTarget() {
-  HWND foreground = GetForegroundWindow();
-  bool shouldShow = !IsIconic(target) &&
-                    (foreground == target || foreground == hwnd);
+  bool shouldShow = IsWindowVisible(target) && !IsIconic(target);
 
   if (shouldShow != visible) {
     visible = shouldShow;
@@ -100,6 +100,14 @@ void Overlay::FollowTarget() {
   }
   if (!visible)
     return;
+
+  HWND above = GetWindow(target, GW_HWNDPREV);
+  if (above != hwnd) {
+    bool aboveIsTopmost =
+        above && (GetWindowLongPtrW(above, GWL_EXSTYLE) & WS_EX_TOPMOST);
+    SetWindowPos(hwnd, (above && !aboveIsTopmost) ? above : HWND_TOP, 0, 0, 0,
+                 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+  }
 
   RECT client;
   GetClientRect(target, &client);
@@ -114,8 +122,8 @@ void Overlay::FollowTarget() {
   bool resized = (next.right - next.left) != (bounds.right - bounds.left) ||
                  (next.bottom - next.top) != (bounds.bottom - bounds.top);
   bounds = next;
-  SetWindowPos(hwnd, HWND_TOPMOST, next.left, next.top, next.right - next.left,
-               next.bottom - next.top, SWP_NOACTIVATE);
+  SetWindowPos(hwnd, nullptr, next.left, next.top, next.right - next.left,
+               next.bottom - next.top, SWP_NOZORDER | SWP_NOACTIVATE);
   if (resized) {
     params.BackBufferWidth = next.right - next.left;
     params.BackBufferHeight = next.bottom - next.top;
@@ -142,8 +150,8 @@ void Overlay::EndScene() {
 
 void Overlay::SetInteractive(bool interactive) {
   LONG_PTR style = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
-  style = interactive ? (style & ~WS_EX_TRANSPARENT)
-                      : (style | WS_EX_TRANSPARENT);
+  style =
+      interactive ? (style & ~WS_EX_TRANSPARENT) : (style | WS_EX_TRANSPARENT);
   SetWindowLongPtrW(hwnd, GWL_EXSTYLE, style);
   SetForegroundWindow(interactive ? hwnd : target);
 }
