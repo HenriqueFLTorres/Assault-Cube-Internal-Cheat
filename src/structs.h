@@ -8,6 +8,7 @@ struct Offsets {
   static constexpr uintptr_t playerList = 0x58AC04;
   static constexpr uintptr_t viewMatrix = 0x57DFD0;
   static constexpr uintptr_t gameMode = 0x58ABF8;
+  static constexpr uintptr_t currentMillis = 0x57F10C;
 };
 
 struct Vector2 {
@@ -82,7 +83,8 @@ struct Player {
   bool isScoping;
   bool N000003CA;
   int lastJumpFrame;
-  char pad_006C[124];
+  char pad_006C[120];
+  int lastVisibleMillis;
   Stats stats;
   char pad_00F4[273];
   char name[16];
@@ -106,6 +108,8 @@ static_assert(offsetof(Player, radius) == 0x4C, "Player::radius");
 static_assert(offsetof(Player, eyeHeight) == 0x50, "Player::eyeHeight");
 static_assert(offsetof(Player, aboveEye) == 0x58, "Player::aboveEye");
 static_assert(offsetof(Player, isScoping) == 0x66, "Player::isScoping");
+static_assert(offsetof(Player, lastVisibleMillis) == 0xE4,
+              "Player::lastVisibleMillis");
 static_assert(offsetof(Player, stats) + offsetof(Stats, health) == 0xEC,
               "health");
 static_assert(offsetof(Player, stats) + offsetof(Stats, armor) == 0xF0,

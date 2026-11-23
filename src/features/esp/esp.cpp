@@ -16,6 +16,8 @@ namespace {
 constexpr ImU32 COLOR_HEALTHY = IM_COL32(50, 168, 82, 255);
 constexpr ImU32 COLOR_INJURED = IM_COL32(255, 218, 36, 255);
 constexpr ImU32 COLOR_CRITICAL = IM_COL32(255, 0, 0, 255);
+constexpr ImU32 COLOR_VISIBLE = IM_COL32_WHITE;
+constexpr ImU32 COLOR_HIDDEN = IM_COL32(128, 128, 128, 255);
 
 constexpr float MIN_CLIP_W = 0.1f;
 constexpr float BOX_ROUNDING = 2.0f;
@@ -86,7 +88,8 @@ void draw_player(ImDrawList *draw, const Player &player) {
   if (!box)
     return;
 
-  draw->AddRect(box->min, box->max, IM_COL32_WHITE, BOX_ROUNDING);
+  ImU32 box_color = game.IsVisible(player) ? COLOR_VISIBLE : COLOR_HIDDEN;
+  draw->AddRect(box->min, box->max, box_color, BOX_ROUNDING);
 
   ImVec2 name_size = ImGui::CalcTextSize(player.name);
   draw->AddText(ImVec2((box->min.x + box->max.x - name_size.x) / 2,

@@ -31,7 +31,8 @@ std::optional<Angles> find_best_target() {
   float best_fov = MAX_FOV;
 
   for (const Player &player : game.players) {
-    if (player.stats.health <= 0 || !game.IsEnemy(player))
+    if (player.stats.health <= 0 || !game.IsEnemy(player) ||
+        !game.IsVisible(player))
       continue;
 
     Angles angles = direction_to_angles(player.headOrigin - local.headOrigin);

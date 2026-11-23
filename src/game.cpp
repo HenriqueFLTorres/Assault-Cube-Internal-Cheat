@@ -18,6 +18,7 @@ void Game::Update() {
   local_player = *local_address;
   view_matrix = Read<ViewMatrix>(Offsets::viewMatrix);
   game_mode = Read<int>(Offsets::gameMode);
+  current_millis = Read<int>(Offsets::currentMillis);
 
   int count = Read<int>(Offsets::playerCount);
   for (int i = 0; i < count; ++i) {
@@ -47,6 +48,11 @@ bool Game::IsTeamMode() const {
 
 bool Game::IsEnemy(const Player &player) const {
   return !IsTeamMode() || player.team != local_player.team;
+}
+
+bool Game::IsVisible(const Player &player) const {
+  constexpr int GRACE_MS = 50;
+  return player.lastVisibleMillis >= current_millis - GRACE_MS;
 }
 
 void Game::SetViewAngles(float yaw, float pitch) const {
