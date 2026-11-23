@@ -31,7 +31,7 @@ add_library(ac_internal SHARED
   src/menu.cpp src/menu.h
   src/features/esp/esp.cpp src/features/esp/esp.h
   src/features/aimbot/aimbot.cpp src/features/aimbot/aimbot.h
-  src/game.h
+  src/game.cpp src/game.h
   src/math_utils.h
   src/structs.cpp src/structs.h)
 target_include_directories(ac_internal PRIVATE src)

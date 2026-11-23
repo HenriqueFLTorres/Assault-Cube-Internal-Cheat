@@ -1,55 +1,26 @@
 #pragma once
 #include <Windows.h>
-#include <cstdint>
+
+#include <vector>
 
 #include "structs.h"
 
-namespace Game {
+struct Game {
+  bool in_game = false;
+  int game_mode = 0;
+  Player local_player{};
+  std::vector<Player> players;
+  ViewMatrix view_matrix{};
 
-template <typename T> T Read(uintptr_t address) {
-  return *reinterpret_cast<T *>(address);
-}
+  void Update();
+  bool IsTeamMode() const;
+  bool IsEnemy(const Player &player) const;
+  void SetViewAngles(float yaw, float pitch) const;
 
-inline Player *LocalPlayer() { return Read<Player *>(Offsets::localPlayer); }
-inline Player **PlayerList() { return Read<Player **>(Offsets::playerList); }
-inline int PlayerCount() { return Read<int>(Offsets::playerCount); }
-inline ViewMatrix GetViewMatrix() { return Read<ViewMatrix>(Offsets::viewMatrix); }
-inline int GameMode() { return Read<int>(Offsets::gameMode); }
+  static HWND FindMainWindow();
 
-inline bool IsTeamMode() {
-  switch (GameMode()) {
-  case 0:  // team deathmatch
-  case 4:  // team survivor
-  case 5:  // capture the flag
-  case 7:  // bot team deathmatch
-  case 11: // team one shot, one kill
-  case 13: // hunt the flag
-  case 14: // team keep the flag
-  case 16: // team pistol frenzy
-  case 17: // team last swiss standing
-  case 20: // bot team survivor
-  case 21: // bot team one shot, one kill
-    return true;
-  default:
-    return false;
-  }
-}
+private:
+  Player *local_address = nullptr;
+};
 
-inline HWND FindMainWindow() {
-  HWND result = nullptr;
-  EnumWindows(
-      [](HWND hwnd, LPARAM lParam) -> BOOL {
-        DWORD pid = 0;
-        GetWindowThreadProcessId(hwnd, &pid);
-        if (pid != GetCurrentProcessId() || hwnd == GetConsoleWindow() ||
-            !IsWindowVisible(hwnd) ||
-            GetWindow(hwnd, GW_OWNER))
-          return TRUE;
-        *reinterpret_cast<HWND *>(lParam) = hwnd;
-        return FALSE;
-      },
-      reinterpret_cast<LPARAM>(&result));
-  return result;
-}
-
-}
+inline Game game;

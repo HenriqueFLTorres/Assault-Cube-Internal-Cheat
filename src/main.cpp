@@ -54,6 +54,7 @@ static void Run() {
     if (KeyPressed(VK_INSERT))
       gui.Toggle();
 
+    game.Update();
     run_aimbot();
 
     if (overlay.BeginScene()) {

@@ -5,8 +5,7 @@
 #include "game.h"
 
 static void DrawEntityList() {
-  Player **playerList = Game::PlayerList();
-  if (!playerList) {
+  if (!game.in_game) {
     ImGui::TextUnformatted("Not in a game");
     return;
   }
@@ -22,19 +21,15 @@ static void DrawEntityList() {
   ImGui::TableSetupColumn("Health", ImGuiTableColumnFlags_WidthFixed);
   ImGui::TableHeadersRow();
 
-  int playerCount = Game::PlayerCount();
-  for (int i = 0; i < playerCount; i++) {
-    Player *player = playerList[i];
-    if (!player)
-      continue;
-
+  int row = 0;
+  for (const Player &player : game.players) {
     ImGui::TableNextRow();
     ImGui::TableNextColumn();
-    ImGui::Text("%d", i);
+    ImGui::Text("%d", ++row);
     ImGui::TableNextColumn();
-    ImGui::TextUnformatted(player->name);
+    ImGui::TextUnformatted(player.name);
     ImGui::TableNextColumn();
-    ImGui::Text("%d", player->stats.health);
+    ImGui::Text("%d", player.stats.health);
   }
 
   ImGui::EndTable();

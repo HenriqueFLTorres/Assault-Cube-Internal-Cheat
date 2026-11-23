@@ -37,8 +37,7 @@ constexpr ImU32 health_color(int health) {
 }
 
 std::optional<ImVec2> world_to_screen(const Vector3 &pos) {
-  const ViewMatrix matrix = Game::GetViewMatrix();
-  const float *m = matrix.m;
+  const float *m = game.view_matrix.m;
   float clip_x = pos.x * m[0] + pos.y * m[4] + pos.z * m[8] + m[12];
   float clip_y = pos.x * m[1] + pos.y * m[5] + pos.z * m[9] + m[13];
   float clip_w = pos.x * m[3] + pos.y * m[7] + pos.z * m[11] + m[15];
@@ -102,15 +101,9 @@ void draw_player(ImDrawList *draw, const Player &player) {
 } // namespace
 
 void draw_esp() {
-  Player **players = Game::PlayerList();
-  if (!players)
-    return;
-
   ImDrawList *draw = ImGui::GetBackgroundDrawList();
-  int player_count = Game::PlayerCount();
-  for (int i = 0; i < player_count; ++i) {
-    Player *player = players[i];
-    if (player && player->stats.health > 0)
-      draw_player(draw, *player);
+  for (const Player &player : game.players) {
+    if (player.stats.health > 0)
+      draw_player(draw, player);
   }
 }

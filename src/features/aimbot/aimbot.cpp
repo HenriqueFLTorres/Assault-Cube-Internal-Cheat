@@ -21,29 +21,21 @@ Angles direction_to_angles(const Vector3 &delta) {
           degrees(std::atan2(delta.z, horizontal_dist))};
 }
 
-Player *find_closest_target(const Player &local) {
-  Player **players = Game::PlayerList();
-  if (!players)
-    return nullptr;
-
-  bool team_mode = Game::IsTeamMode();
-  Player *closest = nullptr;
+const Player *find_closest_target() {
+  const Player &local = game.local_player;
+  const Player *closest = nullptr;
   float closest_distance = std::numeric_limits<float>::max();
 
-  int player_count = Game::PlayerCount();
-  for (int i = 0; i < player_count; ++i) {
-    Player *player = players[i];
-    if (!player || player->stats.health <= 0)
-      continue;
-    if (team_mode && player->team == local.team)
+  for (const Player &player : game.players) {
+    if (player.stats.health <= 0 || !game.IsEnemy(player))
       continue;
 
-    Vector3 relative_pos = player->origin - local.origin;
+    Vector3 relative_pos = player.origin - local.origin;
     float distance = std::hypot(relative_pos.x, relative_pos.y);
 
     if (distance < closest_distance) {
       closest_distance = distance;
-      closest = player;
+      closest = &player;
     }
   }
 
@@ -53,18 +45,14 @@ Player *find_closest_target(const Player &local) {
 }
 
 void run_aimbot() {
-  if (!(GetAsyncKeyState(AIM_KEY) & 0x8000))
+  if (!game.in_game || !(GetAsyncKeyState(AIM_KEY) & 0x8000))
     return;
 
-  Player *local = Game::LocalPlayer();
-  if (!local)
-    return;
-
-  Player *target = find_closest_target(*local);
+  const Player *target = find_closest_target();
   if (!target)
     return;
 
-  Angles angles = direction_to_angles(target->headOrigin - local->headOrigin);
-  local->view.x = angles.yaw;
-  local->view.y = angles.pitch;
+  Angles angles =
+      direction_to_angles(target->headOrigin - game.local_player.headOrigin);
+  game.SetViewAngles(angles.yaw, angles.pitch);
 }
