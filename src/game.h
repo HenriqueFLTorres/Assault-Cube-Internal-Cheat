@@ -18,6 +18,7 @@ struct Game {
   bool IsEnemy(const Player &player) const;
   bool IsVisible(const Player &player) const;
   void SetViewAngles(float yaw, float pitch) const;
+  void ResetRifleCooldown() const;
 
   static HWND FindMainWindow();
 

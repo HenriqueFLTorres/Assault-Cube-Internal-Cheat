@@ -50,9 +50,32 @@ bool Game::IsEnemy(const Player &player) const {
   return !IsTeamMode() || player.team != local_player.team;
 }
 
+static bool RayCubeLos(const Vector3 &from, const Vector3 &to, float margin) {
+  const Vector3 *pFrom = &from;
+  const Vector3 *pTo = &to;
+  bool visible;
+#if defined(_MSC_VER) && !defined(__clang__)
+  uintptr_t fn = Offsets::raycubelos;
+  __asm {
+    mov ecx, pFrom
+    mov edx, pTo
+    movss xmm2, margin
+    call fn
+    mov visible, al
+  }
+#else
+  register float m asm("xmm2") = margin;
+  asm volatile("call *%[fn]"
+               : "=a"(visible), "+c"(pFrom), "+d"(pTo), "+x"(m)
+               : [fn] "r"(Offsets::raycubelos)
+               : "xmm0", "xmm1", "xmm3", "xmm4", "xmm5", "xmm6", "xmm7",
+                 "memory", "cc");
+#endif
+  return visible;
+}
+
 bool Game::IsVisible(const Player &player) const {
-  constexpr int GRACE_MS = 50;
-  return player.lastVisibleMillis >= current_millis - GRACE_MS;
+  return RayCubeLos(local_player.headOrigin, player.headOrigin, 0.0f);
 }
 
 void Game::SetViewAngles(float yaw, float pitch) const {
@@ -60,6 +83,11 @@ void Game::SetViewAngles(float yaw, float pitch) const {
     return;
   local_address->view.x = yaw;
   local_address->view.y = pitch;
+}
+
+void Game::ResetRifleCooldown() const {
+  if (local_address)
+    local_address->rifleCooldown = 0;
 }
 
 HWND Game::FindMainWindow() {
