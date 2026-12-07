@@ -35,6 +35,7 @@ add_library(ac_internal SHARED
   src/features/no_recoil/no_recoil.cpp src/features/no_recoil/no_recoil.h
   src/features/no_spread/no_spread.cpp src/features/no_spread/no_spread.h
   src/features/triggerbot/triggerbot.cpp src/features/triggerbot/triggerbot.h
+  src/features/radar/radar.cpp src/features/radar/radar.h
   src/patch.h
   src/game.cpp src/game.h
   src/math_utils.h
