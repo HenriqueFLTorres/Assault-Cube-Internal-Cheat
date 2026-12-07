@@ -2,7 +2,17 @@
 
 #include "game.h"
 
+namespace {
+
+bool enabled = false;
+
+} // namespace
+
+void set_rapid_fire(bool value) { enabled = value; }
+
+bool rapid_fire_enabled() { return enabled; }
+
 void run_rapid_fire() {
-  if (game.in_game && (GetAsyncKeyState(VK_LBUTTON) & 0x8000))
+  if (enabled && game.in_game && game.local_player.isAttacking)
     game.ResetRifleCooldown();
 }

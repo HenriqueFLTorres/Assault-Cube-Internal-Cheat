@@ -2,8 +2,10 @@
 #include <cstdio>
 
 #include "features/aimbot/aimbot.h"
+#include "features/fullbright/fullbright.h"
 #include "features/no_recoil/no_recoil.h"
 #include "features/no_spread/no_spread.h"
+#include "features/rapid_fire/rapid_fire.h"
 #include "features/triggerbot/triggerbot.h"
 #include "game.h"
 #include "gui.h"
@@ -61,6 +63,7 @@ static void Run() {
     run_aimbot();
     run_no_recoil();
     run_triggerbot();
+    run_rapid_fire();
 
     if (overlay.BeginScene()) {
       gui.Render();
@@ -72,6 +75,7 @@ static void Run() {
   set_no_recoil(false);
   set_no_spread(false);
   set_triggerbot(false);
+  set_fullbright(false);
   gui.Shutdown();
   overlay.Destroy();
 }

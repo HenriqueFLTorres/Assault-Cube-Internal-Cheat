@@ -18,7 +18,6 @@ void Game::Update() {
   local_player = *local_address;
   view_matrix = Read<ViewMatrix>(Offsets::viewMatrix);
   game_mode = Read<int>(Offsets::gameMode);
-  current_millis = Read<int>(Offsets::currentMillis);
 
   int count = Read<int>(Offsets::playerCount);
   for (int i = 0; i < count; ++i) {

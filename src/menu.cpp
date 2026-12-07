@@ -2,41 +2,11 @@
 
 #include <imgui.h>
 
+#include "features/fullbright/fullbright.h"
 #include "features/no_recoil/no_recoil.h"
 #include "features/no_spread/no_spread.h"
+#include "features/rapid_fire/rapid_fire.h"
 #include "features/triggerbot/triggerbot.h"
-#include "game.h"
-
-static void DrawEntityList() {
-  if (!game.in_game) {
-    ImGui::TextUnformatted("Not in a game");
-    return;
-  }
-
-  constexpr ImGuiTableFlags flags = ImGuiTableFlags_Borders |
-                                    ImGuiTableFlags_RowBg |
-                                    ImGuiTableFlags_SizingStretchProp;
-  if (!ImGui::BeginTable("players", 3, flags))
-    return;
-
-  ImGui::TableSetupColumn("#", ImGuiTableColumnFlags_WidthFixed);
-  ImGui::TableSetupColumn("Name");
-  ImGui::TableSetupColumn("Health", ImGuiTableColumnFlags_WidthFixed);
-  ImGui::TableHeadersRow();
-
-  int row = 0;
-  for (const Player &player : game.players) {
-    ImGui::TableNextRow();
-    ImGui::TableNextColumn();
-    ImGui::Text("%d", ++row);
-    ImGui::TableNextColumn();
-    ImGui::TextUnformatted(player.name);
-    ImGui::TableNextColumn();
-    ImGui::Text("%d", player.stats.health);
-  }
-
-  ImGui::EndTable();
-}
 
 static void PatchToggle(const char *label, bool (*is_enabled)(),
                         bool (*set_enabled)(bool), bool &failed) {
@@ -52,6 +22,7 @@ static void PatchToggle(const char *label, bool (*is_enabled)(),
 
 static void DrawFeatures() {
   static bool spread_failed = false;
+  static bool fullbright_failed = false;
   bool recoil = no_recoil_enabled();
   if (ImGui::Checkbox("No recoil / knockback", &recoil))
     set_no_recoil(recoil);
@@ -59,16 +30,16 @@ static void DrawFeatures() {
   bool trigger = triggerbot_enabled();
   if (ImGui::Checkbox("Triggerbot", &trigger))
     set_triggerbot(trigger);
+  bool rapid_fire = rapid_fire_enabled();
+  if (ImGui::Checkbox("Rapid fire", &rapid_fire))
+    set_rapid_fire(rapid_fire);
+  PatchToggle("Fullbright", fullbright_enabled, set_fullbright,
+              fullbright_failed);
 }
 
 void Menu::Draw() {
-  ImGui::SetNextWindowSize(ImVec2(360, 280), ImGuiCond_FirstUseEver);
-  if (ImGui::Begin("Entity List"))
-    DrawEntityList();
-  ImGui::End();
-
   ImGui::SetNextWindowPos(ImVec2(380, 10), ImGuiCond_FirstUseEver);
-  ImGui::SetNextWindowSize(ImVec2(300, 120), ImGuiCond_FirstUseEver);
+  ImGui::SetNextWindowSize(ImVec2(300, 160), ImGuiCond_FirstUseEver);
 
   if (ImGui::Begin("Features"))
     DrawFeatures();

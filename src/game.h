@@ -8,7 +8,6 @@
 struct Game {
   bool in_game = false;
   int game_mode = 0;
-  int current_millis = 0;
   Player local_player{};
   std::vector<Player> players;
   ViewMatrix view_matrix{};
