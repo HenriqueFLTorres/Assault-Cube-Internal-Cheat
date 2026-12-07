@@ -4,6 +4,7 @@
 
 #include "features/no_recoil/no_recoil.h"
 #include "features/no_spread/no_spread.h"
+#include "features/triggerbot/triggerbot.h"
 #include "game.h"
 
 static void DrawEntityList() {
@@ -55,6 +56,9 @@ static void DrawFeatures() {
   if (ImGui::Checkbox("No recoil / knockback", &recoil))
     set_no_recoil(recoil);
   PatchToggle("No spread", no_spread_enabled, set_no_spread, spread_failed);
+  bool trigger = triggerbot_enabled();
+  if (ImGui::Checkbox("Triggerbot", &trigger))
+    set_triggerbot(trigger);
 }
 
 void Menu::Draw() {
@@ -64,7 +68,7 @@ void Menu::Draw() {
   ImGui::End();
 
   ImGui::SetNextWindowPos(ImVec2(380, 10), ImGuiCond_FirstUseEver);
-  ImGui::SetNextWindowSize(ImVec2(300, 100), ImGuiCond_FirstUseEver);
+  ImGui::SetNextWindowSize(ImVec2(300, 120), ImGuiCond_FirstUseEver);
 
   if (ImGui::Begin("Features"))
     DrawFeatures();

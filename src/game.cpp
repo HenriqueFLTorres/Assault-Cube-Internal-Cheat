@@ -84,6 +84,18 @@ GunInfo *Game::CurrentGunInfo() const {
   return local_address->Weapon->info;
 }
 
+const Player *Game::PlayerInCrosshair() const {
+  if (!local_address)
+    return nullptr;
+  using Fn = Player *(__cdecl *)();
+  return reinterpret_cast<Fn>(Offsets::playerInCrosshair)();
+}
+
+void Game::SetAttacking(bool attacking) const {
+  if (local_address)
+    local_address->isAttacking = attacking;
+}
+
 void Game::ResetRifleCooldown() const {
   if (local_address)
     local_address->rifleCooldown = 0;

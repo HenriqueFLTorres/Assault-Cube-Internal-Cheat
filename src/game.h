@@ -20,6 +20,8 @@ struct Game {
   void SetViewAngles(float yaw, float pitch) const;
   void ResetRifleCooldown() const;
   GunInfo *CurrentGunInfo() const;
+  const Player *PlayerInCrosshair() const;
+  void SetAttacking(bool attacking) const;
 
   static HWND FindMainWindow();
 

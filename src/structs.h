@@ -11,6 +11,7 @@ struct Offsets {
   static constexpr uintptr_t currentMillis = 0x57F10C;
 
   static constexpr uintptr_t raycubelos = 0x4C18E0;
+  static constexpr uintptr_t playerInCrosshair = 0x4CC890;
   static constexpr uintptr_t attackPhysicsSpreadJump = 0x4C8C51;
 };
 
@@ -96,7 +97,8 @@ struct Player {
   Stats stats;
   char pad_00F4[112];
   int rifleCooldown;
-  char pad_0168[157];
+  char pad_0168[156];
+  bool isAttacking;
   char name[16];
   char pad_0215[247];
   int team;
@@ -105,7 +107,7 @@ struct Player {
 };
 
 // Unmapped Player offsets:
-//   State/Alive = 0x76 (byte)  isAttacking = 0x204 (byte)
+//   State/Alive = 0x76 (byte)
 //   Frags = 0x1DC  Flags = 0x1E0  Deaths = 0x1E4  Role = 0x200
 
 static_assert(sizeof(void *) == 4, "Build as x86 (Win32), not x64");
@@ -125,6 +127,7 @@ static_assert(offsetof(Player, stats) + offsetof(Stats, health) == 0xEC,
 static_assert(offsetof(Player, stats) + offsetof(Stats, armor) == 0xF0,
               "armor");
 static_assert(offsetof(Player, rifleCooldown) == 0x164, "Player::rifleCooldown");
+static_assert(offsetof(Player, isAttacking) == 0x204, "Player::isAttacking");
 static_assert(offsetof(Player, name) == 0x205, "Player::name");
 static_assert(offsetof(Player, team) == 0x30C, "Player::team");
 static_assert(offsetof(Player, Weapon) == 0x364, "Player::Weapon");
