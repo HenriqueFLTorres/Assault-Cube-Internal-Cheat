@@ -5,6 +5,7 @@
 #include <imgui_impl_win32.h>
 
 #include "features/esp/esp.h"
+#include "features/line_esp/line_esp.h"
 #include "features/radar/radar.h"
 #include "menu.h"
 #include "overlay.h"
@@ -45,10 +46,14 @@ void Gui::EndFrame() {
 
 void Gui::Render() {
   BeginFrame();
+
   draw_esp();
   draw_radar();
+  draw_line_esp();
+
   if (open)
     Menu::Draw();
+
   EndFrame();
 }
 

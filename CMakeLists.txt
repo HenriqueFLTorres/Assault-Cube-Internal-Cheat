@@ -36,9 +36,11 @@ add_library(ac_internal SHARED
   src/features/no_spread/no_spread.cpp src/features/no_spread/no_spread.h
   src/features/triggerbot/triggerbot.cpp src/features/triggerbot/triggerbot.h
   src/features/radar/radar.cpp src/features/radar/radar.h
+  src/features/line_esp/line_esp.cpp src/features/line_esp/line_esp.h
   src/patch.h
   src/game.cpp src/game.h
   src/math_utils.h
+  src/render_utils.cpp src/render_utils.h
   src/structs.cpp src/structs.h)
 target_include_directories(ac_internal PRIVATE src)
 target_link_libraries(ac_internal PRIVATE imgui dwmapi user32)

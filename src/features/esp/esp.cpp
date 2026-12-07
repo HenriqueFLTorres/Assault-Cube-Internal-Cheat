@@ -10,6 +10,7 @@
 #include <string>
 
 #include "game.h"
+#include "render_utils.h"
 
 namespace {
 
@@ -19,7 +20,6 @@ constexpr ImU32 COLOR_CRITICAL = IM_COL32(255, 0, 0, 255);
 constexpr ImU32 COLOR_VISIBLE = IM_COL32_WHITE;
 constexpr ImU32 COLOR_HIDDEN = IM_COL32(128, 128, 128, 255);
 
-constexpr float MIN_CLIP_W = 0.1f;
 constexpr float BOX_ROUNDING = 2.0f;
 constexpr float NAME_GAP = 2.0f;
 constexpr float HEALTH_GAP = 4.0f;
@@ -36,22 +36,6 @@ constexpr ImU32 health_color(int health) {
   if (health >= 40)
     return COLOR_INJURED;
   return COLOR_CRITICAL;
-}
-
-std::optional<ImVec2> world_to_screen(const Vector3 &pos) {
-  const float *m = game.view_matrix.m;
-  float clip_x = pos.x * m[0] + pos.y * m[4] + pos.z * m[8] + m[12];
-  float clip_y = pos.x * m[1] + pos.y * m[5] + pos.z * m[9] + m[13];
-  float clip_w = pos.x * m[3] + pos.y * m[7] + pos.z * m[11] + m[15];
-
-  if (clip_w < MIN_CLIP_W)
-    return std::nullopt;
-
-  float ndc_x = clip_x / clip_w;
-  float ndc_y = clip_y / clip_w;
-  ImVec2 display = ImGui::GetIO().DisplaySize;
-  return ImVec2((ndc_x + 1.0f) * 0.5f * display.x,
-                (1.0f - ndc_y) * 0.5f * display.y);
 }
 
 std::optional<Box> compute_bounding_box(const Vector3 &feet, float radius,

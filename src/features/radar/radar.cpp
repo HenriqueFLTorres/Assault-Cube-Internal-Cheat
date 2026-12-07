@@ -8,6 +8,7 @@
 
 #include "game.h"
 #include "math_utils.h"
+#include "render_utils.h"
 
 namespace {
 
@@ -41,11 +42,6 @@ constexpr ImU32 FOV_COLOR = IM_COL32(255, 255, 255, 20);
 constexpr ImU32 LABEL_COLOR = IM_COL32(255, 255, 255, 200);
 constexpr int HIDDEN_ALPHA = 110;
 constexpr int EDGE_ALPHA = 160;
-
-ImU32 with_alpha(ImU32 color, int alpha) {
-  return (color & ~IM_COL32_A_MASK) |
-         (static_cast<ImU32>(alpha) << IM_COL32_A_SHIFT);
-}
 
 ImVec2 offset(const ImVec2 &point, float x, float y) {
   return ImVec2(point.x + x, point.y + y);
