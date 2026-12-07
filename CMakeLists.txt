@@ -32,6 +32,9 @@ add_library(ac_internal SHARED
   src/features/esp/esp.cpp src/features/esp/esp.h
   src/features/aimbot/aimbot.cpp src/features/aimbot/aimbot.h
   src/features/rapid_fire/rapid_fire.cpp src/features/rapid_fire/rapid_fire.h
+  src/features/no_recoil/no_recoil.cpp src/features/no_recoil/no_recoil.h
+  src/features/no_spread/no_spread.cpp src/features/no_spread/no_spread.h
+  src/patch.h
   src/game.cpp src/game.h
   src/math_utils.h
   src/structs.cpp src/structs.h)

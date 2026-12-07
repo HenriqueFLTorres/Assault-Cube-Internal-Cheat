@@ -2,6 +2,8 @@
 #include <cstdio>
 
 #include "features/aimbot/aimbot.h"
+#include "features/no_recoil/no_recoil.h"
+#include "features/no_spread/no_spread.h"
 #include "game.h"
 #include "gui.h"
 #include "overlay.h"
@@ -56,6 +58,7 @@ static void Run() {
 
     game.Update();
     run_aimbot();
+    run_no_recoil();
 
     if (overlay.BeginScene()) {
       gui.Render();
@@ -64,6 +67,8 @@ static void Run() {
   }
 
   std::printf("[*] Unloading...\n");
+  set_no_recoil(false);
+  set_no_spread(false);
   gui.Shutdown();
   overlay.Destroy();
 }

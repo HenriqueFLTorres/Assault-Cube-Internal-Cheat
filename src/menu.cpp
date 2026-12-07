@@ -2,6 +2,8 @@
 
 #include <imgui.h>
 
+#include "features/no_recoil/no_recoil.h"
+#include "features/no_spread/no_spread.h"
 #include "game.h"
 
 static void DrawEntityList() {
@@ -35,9 +37,36 @@ static void DrawEntityList() {
   ImGui::EndTable();
 }
 
+static void PatchToggle(const char *label, bool (*is_enabled)(),
+                        bool (*set_enabled)(bool), bool &failed) {
+  bool enabled = is_enabled();
+  if (ImGui::Checkbox(label, &enabled))
+    failed = !set_enabled(enabled);
+  if (failed) {
+    ImGui::SameLine();
+    ImGui::TextColored(ImVec4(1, 0.3f, 0.3f, 1),
+                       "patch failed (game version?)");
+  }
+}
+
+static void DrawFeatures() {
+  static bool spread_failed = false;
+  bool recoil = no_recoil_enabled();
+  if (ImGui::Checkbox("No recoil / knockback", &recoil))
+    set_no_recoil(recoil);
+  PatchToggle("No spread", no_spread_enabled, set_no_spread, spread_failed);
+}
+
 void Menu::Draw() {
   ImGui::SetNextWindowSize(ImVec2(360, 280), ImGuiCond_FirstUseEver);
   if (ImGui::Begin("Entity List"))
     DrawEntityList();
+  ImGui::End();
+
+  ImGui::SetNextWindowPos(ImVec2(380, 10), ImGuiCond_FirstUseEver);
+  ImGui::SetNextWindowSize(ImVec2(300, 100), ImGuiCond_FirstUseEver);
+
+  if (ImGui::Begin("Features"))
+    DrawFeatures();
   ImGui::End();
 }

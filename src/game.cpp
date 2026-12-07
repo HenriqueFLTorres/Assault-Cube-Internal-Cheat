@@ -54,7 +54,7 @@ static bool RayCubeLos(const Vector3 &from, const Vector3 &to, float margin) {
   const Vector3 *pFrom = &from;
   const Vector3 *pTo = &to;
   bool visible;
-#if defined(_MSC_VER) && !defined(__clang__)
+
   uintptr_t fn = Offsets::raycubelos;
   __asm {
     mov ecx, pFrom
@@ -63,14 +63,7 @@ static bool RayCubeLos(const Vector3 &from, const Vector3 &to, float margin) {
     call fn
     mov visible, al
   }
-#else
-  register float m asm("xmm2") = margin;
-  asm volatile("call *%[fn]"
-               : "=a"(visible), "+c"(pFrom), "+d"(pTo), "+x"(m)
-               : [fn] "r"(Offsets::raycubelos)
-               : "xmm0", "xmm1", "xmm3", "xmm4", "xmm5", "xmm6", "xmm7",
-                 "memory", "cc");
-#endif
+
   return visible;
 }
 
@@ -83,6 +76,12 @@ void Game::SetViewAngles(float yaw, float pitch) const {
     return;
   local_address->view.x = yaw;
   local_address->view.y = pitch;
+}
+
+GunInfo *Game::CurrentGunInfo() const {
+  if (!local_address || !local_address->Weapon)
+    return nullptr;
+  return local_address->Weapon->info;
 }
 
 void Game::ResetRifleCooldown() const {

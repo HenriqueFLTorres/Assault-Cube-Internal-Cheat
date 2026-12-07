@@ -11,6 +11,7 @@ struct Offsets {
   static constexpr uintptr_t currentMillis = 0x57F10C;
 
   static constexpr uintptr_t raycubelos = 0x4C18E0;
+  static constexpr uintptr_t attackPhysicsSpreadJump = 0x4C8C51;
 };
 
 struct Vector2 {
@@ -36,16 +37,21 @@ struct Weapon {
   char pad_0000[4];
   int WeaponIndex;
   struct Player *Owner;
-  struct WeaponArray *WeaponArray;
+  struct GunInfo *info;
   struct AmmoMags *AmmoMags;
   struct CurrentMag *CurrentMag;
   char pad_0018[4];
   int shotsCount;
 };
 
-struct WeaponArray {
-  char pad_0000[4];
-  struct Weapon *Weapons[10];
+struct GunInfo {
+  char pad_0000[0x54];
+  short recoil;
+  char pad_0056[6];
+  short recoilIncrease;
+  short recoilBase;
+  short maxRecoil;
+  short recoilBackFade;
 };
 
 struct CurrentMag {
@@ -124,7 +130,10 @@ static_assert(offsetof(Player, team) == 0x30C, "Player::team");
 static_assert(offsetof(Player, Weapon) == 0x364, "Player::Weapon");
 
 static_assert(offsetof(Weapon, Owner) == 0x8, "Weapon::Owner");
+static_assert(offsetof(Weapon, info) == 0xC, "Weapon::info");
 static_assert(offsetof(Weapon, AmmoMags) == 0x10, "Weapon::AmmoMags");
+static_assert(offsetof(GunInfo, recoil) == 0x54, "GunInfo::recoil");
+static_assert(offsetof(GunInfo, maxRecoil) == 0x60, "GunInfo::maxRecoil");
 static_assert(offsetof(Weapon, CurrentMag) == 0x14, "Weapon::CurrentMag");
 static_assert(offsetof(Weapon, shotsCount) == 0x1C, "Weapon::shotsCount");
 static_assert(offsetof(AmmoMags, currentAmmo) == 0x24, "AmmoMags::currentAmmo");

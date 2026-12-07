@@ -19,6 +19,7 @@ struct Game {
   bool IsVisible(const Player &player) const;
   void SetViewAngles(float yaw, float pitch) const;
   void ResetRifleCooldown() const;
+  GunInfo *CurrentGunInfo() const;
 
   static HWND FindMainWindow();
 

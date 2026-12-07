@@ -9,7 +9,6 @@
 namespace {
 
 constexpr int AIM_KEY = VK_RBUTTON;
-constexpr float MAX_FOV = 30.0f;
 
 struct Angles {
   float yaw;
@@ -28,7 +27,7 @@ std::optional<Angles> find_best_target() {
     return std::nullopt;
 
   std::optional<Angles> best;
-  float best_fov = MAX_FOV;
+  float best_fov = std::numeric_limits<float>::max();
 
   for (const Player &player : game.players) {
     if (player.stats.health <= 0 || !game.IsEnemy(player) ||
